@@ -9,7 +9,7 @@ public class IntermediateValuesTests
   [Fact]
   public async Task EveryAssignment_DeliversItsOwnValue()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     WireData<int> data = Wire.Data<int>("values");
     var seen = new List<int>();
     data.Subscribe(value =>
@@ -29,7 +29,7 @@ public class IntermediateValuesTests
   [Fact]
   public async Task RefreshWithExplicitNull_DeliversNull()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     WireData<string?> data = Wire.Data<string?>("null-refresh", "a");
     object? received = "unset";
     data.Subscribe(value =>
@@ -38,7 +38,7 @@ public class IntermediateValuesTests
       return Task.CompletedTask;
     });
 
-    await data.RefreshAsync(null);
+    await data.Refresh(null);
 
     Assert.Null(received);
   }
@@ -46,7 +46,7 @@ public class IntermediateValuesTests
   [Fact]
   public async Task RefreshWithoutArgument_UsesStoredValue()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     WireData<string> data = Wire.Data<string>("stored-refresh", "stored");
     string? received = null;
     data.Subscribe(value =>
@@ -55,7 +55,7 @@ public class IntermediateValuesTests
       return Task.CompletedTask;
     });
 
-    await data.RefreshAsync();
+    await data.Refresh();
 
     Assert.Equal("stored", received);
   }

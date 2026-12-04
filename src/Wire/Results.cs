@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace WireNet;
 
-/// <summary>Outcome of a <see cref="Wire.SendAsync"/> call.</summary>
+/// <summary>Outcome of a <see cref="Wire.Send"/> call.</summary>
 public sealed class WireSendResults
 {
   private readonly List<object?> _list;

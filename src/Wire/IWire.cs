@@ -13,7 +13,7 @@ public interface IWire
   int Replies { get; set; }
   bool WithReplies { get; }
 
-  Task<object?> TransferAsync(object? payload);
+  Task<object?> Transfer(object? payload);
   bool ListenerEquals(object? listener);
   void Clear();
 }

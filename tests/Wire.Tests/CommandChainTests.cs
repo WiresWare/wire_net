@@ -9,15 +9,15 @@ public class CommandChainTests
   [Fact]
   public async Task ListenerCanSendAnotherSignal()
   {
-    await TestEnvironment.ResetAsync();
-    await Wire.AddAsync(new object(), "CHAIN-A", async (payload, id) =>
+    await TestEnvironment.Reset();
+    await Wire.Add(new object(), "CHAIN-A", async (payload, id) =>
     {
-      WireSendResults inner = await Wire.SendAsync("CHAIN-B", "inner");
+      WireSendResults inner = await Wire.Send("CHAIN-B", "inner");
       return inner.List.FirstOrDefault();
     });
-    await Wire.AddAsync(new object(), "CHAIN-B", (payload, id) => Task.FromResult<object?>("B-result"));
+    await Wire.Add(new object(), "CHAIN-B", (payload, id) => Task.FromResult<object?>("B-result"));
 
-    WireSendResults results = await Wire.SendAsync("CHAIN-A", "outer");
+    WireSendResults results = await Wire.Send("CHAIN-A", "outer");
 
     Assert.Contains("B-result", results.List);
   }
@@ -25,16 +25,16 @@ public class CommandChainTests
   [Fact]
   public async Task UnlimitedReplies_KeepTheWireRegistered()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     int calls = 0;
-    await Wire.AddAsync(new object(), "FOREVER", (payload, id) =>
+    await Wire.Add(new object(), "FOREVER", (payload, id) =>
     {
       calls++;
       return Task.FromResult<object?>(payload);
     });
 
-    await Wire.SendAsync("FOREVER", 1);
-    WireSendResults second = await Wire.SendAsync("FOREVER", 2);
+    await Wire.Send("FOREVER", 1);
+    WireSendResults second = await Wire.Send("FOREVER", 2);
 
     Assert.Equal(2, calls);
     Assert.False(second.SignalHasNoSubscribers);

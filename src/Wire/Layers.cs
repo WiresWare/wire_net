@@ -34,7 +34,7 @@ internal sealed class WireCommunicateLayer
 
   public bool HasWire(IWire wire) => _wireById.ContainsKey(wire.Id);
 
-  public async Task<WireSendResults> SendAsync(string signal, object? payload, object? scope)
+  public async Task<WireSendResults> Send(string signal, object? payload, object? scope)
   {
     var results = new List<object?>();
     if (HasSignal(signal))
@@ -43,14 +43,14 @@ internal sealed class WireCommunicateLayer
       foreach (int wireId in wireIds)
       {
         if (!_wireById.ContainsKey(wireId)) continue;
-        object? result = await TransferOnWireAsync(wireId, payload, scope).ConfigureAwait(false);
+        object? result = await TransferOnWire(wireId, payload, scope).ConfigureAwait(false);
         if (result != null) results.Add(result);
       }
     }
     return new WireSendResults(results, !HasSignal(signal));
   }
 
-  private async Task<object?> TransferOnWireAsync(int wireId, object? payload, object? scope)
+  private async Task<object?> TransferOnWire(int wireId, object? payload, object? scope)
   {
     if (!_wireById.TryGetValue(wireId, out IWire? wire)) return null;
     if (scope != null && !ReferenceEquals(wire.Scope, scope)) return null;
@@ -65,7 +65,7 @@ internal sealed class WireCommunicateLayer
       object? result;
       try
       {
-        result = await wire.TransferAsync(payload).ConfigureAwait(false);
+        result = await wire.Transfer(payload).ConfigureAwait(false);
       }
       catch (Exception error)
       {
@@ -85,7 +85,7 @@ internal sealed class WireCommunicateLayer
     }
   }
 
-  public Task<bool> RemoveAsync(string signal, object? scope = null, object? listener = null)
+  public Task<bool> Remove(string signal, object? scope = null, object? listener = null)
   {
     bool exists = HasSignal(signal);
     bool matched = false;
@@ -109,7 +109,7 @@ internal sealed class WireCommunicateLayer
     return Task.FromResult(exists && matched);
   }
 
-  public async Task ClearAsync()
+  public async Task Clear()
   {
     IWire[] wires = _wireById.Values.ToArray();
     foreach (IWire wire in wires) RemoveWire(wire);
@@ -171,24 +171,24 @@ internal sealed class WireMiddlewaresLayer
 
   public void Clear() => _items.Clear();
 
-  public Task OnAddAsync(IWire wire) => ProcessAsync(middleware => middleware.OnAddAsync(wire));
+  public Task OnAdd(IWire wire) => Process(middleware => middleware.OnAdd(wire));
 
-  public Task OnSendAsync(string signal, object? payload, object? scope) =>
-    ProcessAsync(middleware => middleware.OnSendAsync(signal, payload, scope));
+  public Task OnSend(string signal, object? payload, object? scope) =>
+    Process(middleware => middleware.OnSend(signal, payload, scope));
 
-  public Task OnRemoveAsync(string signal, object? scope, object? listener) =>
-    ProcessAsync(middleware => middleware.OnRemoveAsync(signal, scope, listener));
+  public Task OnRemove(string signal, object? scope, object? listener) =>
+    Process(middleware => middleware.OnRemove(signal, scope, listener));
 
-  public Task OnDataAsync(string key, object? previousValue, object? nextValue) =>
-    ProcessAsync(middleware => middleware.OnDataAsync(key, previousValue, nextValue));
+  public Task OnData(string key, object? previousValue, object? nextValue) =>
+    Process(middleware => middleware.OnData(key, previousValue, nextValue));
 
-  public Task OnDataErrorAsync(object? error, string key, object? value) =>
-    ProcessAsync(middleware => middleware.OnDataErrorAsync(error, key, value));
+  public Task OnDataError(object? error, string key, object? value) =>
+    Process(middleware => middleware.OnDataError(error, key, value));
 
-  public Task OnResetAsync(string key, object? previousValue) =>
-    ProcessAsync(middleware => middleware.OnResetAsync(key, previousValue));
+  public Task OnReset(string key, object? previousValue) =>
+    Process(middleware => middleware.OnReset(key, previousValue));
 
-  private async Task ProcessAsync(Func<WireMiddleware, Task> action)
+  private async Task Process(Func<WireMiddleware, Task> action)
   {
     if (_items.Count == 0) return;
     foreach (WireMiddleware middleware in _items.ToArray())
@@ -216,11 +216,11 @@ internal sealed class WireDataContainerLayer
     return data;
   }
 
-  public async Task ClearAsync()
+  public async Task Clear()
   {
     foreach (IWireData data in _data.Values.ToArray())
     {
-      await data.RemoveAsync(clean: true).ConfigureAwait(false);
+      await data.Remove(clean: true).ConfigureAwait(false);
     }
     _data.Clear();
   }

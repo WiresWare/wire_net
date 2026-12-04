@@ -11,7 +11,7 @@ namespace WireNet.Tests;
 
 internal static class TestEnvironment
 {
-  public static async Task ResetAsync() => await Wire.PurgeAsync(true).ConfigureAwait(false);
+  public static async Task Reset() => await Wire.Purge(true).ConfigureAwait(false);
 }
 
 internal sealed class RecordingMiddleware : WireMiddleware
@@ -23,41 +23,41 @@ internal sealed class RecordingMiddleware : WireMiddleware
   public List<(object? Error, string Key, object? Value)> Errors { get; } = new();
   public List<(string Key, object? Previous)> Resets { get; } = new();
 
-  public override Task OnAddAsync(IWire wire)
+  public override Task OnAdd(IWire wire)
   {
     Calls.Add("add");
     return Task.CompletedTask;
   }
 
-  public override Task OnSendAsync(string signal, object? payload, object? scope)
+  public override Task OnSend(string signal, object? payload, object? scope)
   {
     Calls.Add("send");
     Sends.Add((signal, payload, scope));
     return Task.CompletedTask;
   }
 
-  public override Task OnRemoveAsync(string signal, object? scope, object? listener)
+  public override Task OnRemove(string signal, object? scope, object? listener)
   {
     Calls.Add("remove");
     Removes.Add((signal, scope));
     return Task.CompletedTask;
   }
 
-  public override Task OnDataAsync(string key, object? previousValue, object? nextValue)
+  public override Task OnData(string key, object? previousValue, object? nextValue)
   {
     Calls.Add("data");
     Data.Add((key, previousValue, nextValue));
     return Task.CompletedTask;
   }
 
-  public override Task OnDataErrorAsync(object? error, string key, object? value)
+  public override Task OnDataError(object? error, string key, object? value)
   {
     Calls.Add("dataError");
     Errors.Add((error, key, value));
     return Task.CompletedTask;
   }
 
-  public override Task OnResetAsync(string key, object? previousValue)
+  public override Task OnReset(string key, object? previousValue)
   {
     Calls.Add("reset");
     Resets.Add((key, previousValue));

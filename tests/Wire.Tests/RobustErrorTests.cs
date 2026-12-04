@@ -9,19 +9,19 @@ public class RobustErrorTests
   [Fact]
   public async Task ThrowingSendListener_IsCapturedAndChainContinues()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var middleware = new RecordingMiddleware();
     Wire.Middleware(middleware);
     int called = 0;
 
-    await Wire.AddAsync(new object(), "SEND-ERROR", (payload, id) => throw new InvalidOperationException("boom"));
-    await Wire.AddAsync(new object(), "SEND-ERROR", (payload, id) =>
+    await Wire.Add(new object(), "SEND-ERROR", (payload, id) => throw new InvalidOperationException("boom"));
+    await Wire.Add(new object(), "SEND-ERROR", (payload, id) =>
     {
       called++;
       return Task.FromResult<object?>("ok");
     });
 
-    WireSendResults results = await Wire.SendAsync("SEND-ERROR");
+    WireSendResults results = await Wire.Send("SEND-ERROR");
 
     Assert.True(results.HasError);
     Assert.Single(results.Errors);
@@ -34,7 +34,7 @@ public class RobustErrorTests
   [Fact]
   public async Task ThrowingDataListener_IsReportedAndLoopContinues()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var middleware = new RecordingMiddleware();
     Wire.Middleware(middleware);
     WireData<int> data = Wire.Data<int>("DATA-ERROR");
@@ -47,7 +47,7 @@ public class RobustErrorTests
       return Task.CompletedTask;
     });
 
-    await data.RefreshAsync(1);
+    await data.Refresh(1);
 
     Assert.Equal(1, called);
     Assert.Single(middleware.Errors);
@@ -57,7 +57,7 @@ public class RobustErrorTests
   [Fact]
   public async Task ParallelMode_ReportsEveryListenerError()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var middleware = new RecordingMiddleware();
     Wire.Middleware(middleware);
     WireData<int> data = Wire.Data<int>("PARALLEL-ERROR");
@@ -72,7 +72,7 @@ public class RobustErrorTests
       return Task.CompletedTask;
     });
 
-    await data.RefreshAsync(1);
+    await data.Refresh(1);
 
     Assert.Equal(1, called);
     Assert.Equal(2, middleware.Errors.Count);

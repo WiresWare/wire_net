@@ -9,7 +9,7 @@ public class DataLockTests
   [Fact]
   public async Task LockAndUnlock_UseTokenIdentity()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var owner = new WireDataLockToken();
     var stranger = new WireDataLockToken();
     WireData<int> data = Wire.Data<int>("locked");
@@ -27,7 +27,7 @@ public class DataLockTests
   [Fact]
   public async Task LockToken_EqualUsesIdentity()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var token = new WireDataLockToken();
 
     Assert.True(token.Equal(token));
@@ -37,7 +37,7 @@ public class DataLockTests
   [Fact]
   public async Task PutWithCustomLock_CanBeUnlocked()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var entity = new SampleEntity { Id = 3 };
     var token = new WireDataLockToken();
     Wire.Put(entity, token);

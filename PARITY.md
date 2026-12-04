@@ -110,7 +110,7 @@ These are **not** defects and must not be "fixed":
 
 | Concern | TypeScript | Dart | C# |
 |---|---|---|---|
-| Calling convention | positional / optional positional args | named optional args | positional / optional args, `Async` suffix on `Task` methods |
+| Calling convention | positional / optional positional args | named optional args | PascalCase names matching Dart one-to-one; `Task`/`Task<T>` return type marks async methods |
 | Async type | `Promise<T>` | `Future<T>` | `Task<T>` |
 | Type model | `interface` / `type` / `I*` naming | generic classes, `typedef`, abstract classes, mixins | generic classes, `IWire` view, abstract base classes instead of mixins |
 | Nullability | `T \| null \| undefined` | `T?` | `T?` with explicit `IsSet` flag for value types |

@@ -8,7 +8,7 @@ namespace WireNet;
 
 /// <summary>
 /// A communication unit bound to a signal. It stays inert until attached with
-/// <see cref="Wire.Attach"/> or <see cref="Wire.AddAsync{T}"/>.
+/// <see cref="Wire.Attach"/> or <see cref="Wire.Add{T}"/>.
 /// </summary>
 public sealed class Wire<T> : IWire
 {
@@ -47,7 +47,7 @@ public sealed class Wire<T> : IWire
 
   public bool WithReplies => _withReplies;
 
-  public async Task<object?> TransferAsync(object? payload)
+  public async Task<object?> Transfer(object? payload)
   {
     WireListener<T>? listener = _listener;
     if (listener == null) throw new InvalidOperationException(WireConstants.ErrorListenerIsNull);
@@ -84,34 +84,34 @@ public static class Wire
   private static readonly WireMiddlewaresLayer Middlewares = new WireMiddlewaresLayer();
 
   /// <summary>Create a wire with an object payload, notify middleware, then attach it.</summary>
-  public static Task<IWire> AddAsync(object scope, string signal, WireListener<object?> listener, int replies = 0) =>
-    AddAsync<object?>(scope, signal, listener, replies);
+  public static Task<IWire> Add(object scope, string signal, WireListener<object?> listener, int replies = 0) =>
+    Add<object?>(scope, signal, listener, replies);
 
   /// <summary>Create a wire, notify middleware, then attach it.</summary>
-  public static async Task<IWire> AddAsync<T>(object scope, string signal, WireListener<T> listener, int replies = 0)
+  public static async Task<IWire> Add<T>(object scope, string signal, WireListener<T> listener, int replies = 0)
   {
     var wire = new Wire<T>(scope, signal, listener, replies);
-    await Middlewares.OnAddAsync(wire).ConfigureAwait(false);
+    await Middlewares.OnAdd(wire).ConfigureAwait(false);
     Communication.Add(wire);
     return wire;
   }
 
   /// <summary>Register every signal in the map.</summary>
-  public static async Task<IReadOnlyList<IWire>> AddManyAsync<T>(
+  public static async Task<IReadOnlyList<IWire>> AddMany<T>(
     object scope,
     IEnumerable<KeyValuePair<string, WireListener<T>>> map)
   {
     var result = new List<IWire>();
     foreach (KeyValuePair<string, WireListener<T>> entry in map)
     {
-      result.Add(await AddAsync(scope, entry.Key, entry.Value).ConfigureAwait(false));
+      result.Add(await Add(scope, entry.Key, entry.Value).ConfigureAwait(false));
     }
     return result;
   }
 
   public static void Attach(IWire wire) => Communication.Add(wire);
 
-  public static Task<bool> DetachAsync(IWire wire) => RemoveAsync(wire.Signal, wire.Scope);
+  public static Task<bool> Detach(IWire wire) => Remove(wire.Signal, wire.Scope);
 
   public static bool Has(string? signal = null, IWire? wire = null)
   {
@@ -121,30 +121,30 @@ public static class Wire
   }
 
   /// <summary>Notify middleware before delivery, then deliver to matching wires in order.</summary>
-  public static async Task<WireSendResults> SendAsync(string signal, object? payload = null, object? scope = null)
+  public static async Task<WireSendResults> Send(string signal, object? payload = null, object? scope = null)
   {
-    await Middlewares.OnSendAsync(signal, payload, scope).ConfigureAwait(false);
-    return await Communication.SendAsync(signal, payload, scope).ConfigureAwait(false);
+    await Middlewares.OnSend(signal, payload, scope).ConfigureAwait(false);
+    return await Communication.Send(signal, payload, scope).ConfigureAwait(false);
   }
 
   /// <summary>Clear wires, then data, then optionally middleware. Wire ids are never reset.</summary>
-  public static async Task PurgeAsync(bool withMiddleware = false)
+  public static async Task Purge(bool withMiddleware = false)
   {
-    await Communication.ClearAsync().ConfigureAwait(false);
-    await Container.ClearAsync().ConfigureAwait(false);
+    await Communication.Clear().ConfigureAwait(false);
+    await Container.Clear().ConfigureAwait(false);
     if (withMiddleware) Middlewares.Clear();
   }
 
   /// <summary>Remove wires matching all supplied filters (signal &gt; scope &gt; listener).</summary>
-  public static async Task<bool> RemoveAsync(string? signal = null, object? scope = null, object? listener = null)
+  public static async Task<bool> Remove(string? signal = null, object? scope = null, object? listener = null)
   {
-    if (signal != null) return await RemoveAllBySignalAsync(signal, scope, listener).ConfigureAwait(false);
+    if (signal != null) return await RemoveAllBySignal(signal, scope, listener).ConfigureAwait(false);
     if (scope != null)
     {
       bool removed = false;
       foreach (IWire wire in Communication.GetByScope(scope).ToArray())
       {
-        if (await RemoveAllBySignalAsync(wire.Signal, scope, listener).ConfigureAwait(false)) removed = true;
+        if (await RemoveAllBySignal(wire.Signal, scope, listener).ConfigureAwait(false)) removed = true;
       }
       return removed;
     }
@@ -153,17 +153,17 @@ public static class Wire
       bool removed = false;
       foreach (IWire wire in Communication.GetByListener(listener).ToArray())
       {
-        if (await RemoveAllBySignalAsync(wire.Signal, wire.Scope, listener).ConfigureAwait(false)) removed = true;
+        if (await RemoveAllBySignal(wire.Signal, wire.Scope, listener).ConfigureAwait(false)) removed = true;
       }
       return removed;
     }
     return false;
   }
 
-  private static async Task<bool> RemoveAllBySignalAsync(string signal, object? scope, object? listener)
+  private static async Task<bool> RemoveAllBySignal(string signal, object? scope, object? listener)
   {
-    bool existed = await Communication.RemoveAsync(signal, scope, listener).ConfigureAwait(false);
-    if (existed) await Middlewares.OnRemoveAsync(signal, scope, listener).ConfigureAwait(false);
+    bool existed = await Communication.Remove(signal, scope, listener).ConfigureAwait(false);
+    if (existed) await Middlewares.OnRemove(signal, scope, listener).ConfigureAwait(false);
     return existed;
   }
 
@@ -194,9 +194,9 @@ public static class Wire
 
   internal static bool IsDataSet(string key) => Container.Has(key) && Container.GetAny(key).IsSet;
 
-  internal static Task DataResetAsync(string key) => Container.GetAny(key).ResetAsync();
+  internal static Task DataReset(string key) => Container.GetAny(key).Reset();
 
-  internal static Task DataRemoveAsync(string key) => Container.GetAny(key).RemoveAsync();
+  internal static Task DataRemove(string key) => Container.GetAny(key).Remove();
 
   internal static object? GetDataValue(string key) => Container.GetAny(key).GetValue();
 
@@ -223,7 +223,7 @@ public static class Wire
       object? nextValue = value is WireValueFunction<T> producer
         ? producer(previousValue is T typed ? typed : default)
         : value;
-      Notify(Middlewares.OnDataAsync(key, previousValue, nextValue));
+      Notify(Middlewares.OnData(key, previousValue, nextValue));
       data.Value = nextValue is T typedNext ? typedNext : default;
     }
     return data;
@@ -252,9 +252,9 @@ public static class Wire
     return data.Value!;
   }
 
-  private static Task OnReset(string key, object? previousValue) => Middlewares.OnResetAsync(key, previousValue);
+  private static Task OnReset(string key, object? previousValue) => Middlewares.OnReset(key, previousValue);
 
-  private static Task OnDataError(object? error, string key, object? value) => Middlewares.OnDataErrorAsync(error, key, value);
+  private static Task OnDataError(object? error, string key, object? value) => Middlewares.OnDataError(error, key, value);
 
   /// <summary>Fire-and-forget notification matching Dart's un-awaited middleware calls.</summary>
   private static void Notify(Task task)

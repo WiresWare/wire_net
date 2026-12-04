@@ -10,7 +10,7 @@ public class ExecutionModeTests
   [Fact]
   public async Task DefaultModeIsSequential_AndPreservesOrder()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     WireData<int> data = Wire.Data<int>("mode-sequential");
     var order = new List<string>();
     data.Subscribe(async value =>
@@ -25,7 +25,7 @@ public class ExecutionModeTests
     });
 
     Assert.Equal(WireDataListenersExecutionMode.Sequential, data.ListenersExecutionMode);
-    await data.RefreshAsync(1);
+    await data.Refresh(1);
 
     Assert.Equal(new[] { "a", "b" }, order);
   }
@@ -33,7 +33,7 @@ public class ExecutionModeTests
   [Fact]
   public async Task ParallelMode_RunsAllListeners()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     WireData<int> data = Wire.Data<int>("mode-parallel");
     data.ListenersExecutionMode = WireDataListenersExecutionMode.Parallel;
     int calls = 0;
@@ -48,7 +48,7 @@ public class ExecutionModeTests
       Interlocked.Increment(ref calls);
     });
 
-    await data.RefreshAsync(1);
+    await data.Refresh(1);
 
     Assert.Equal(2, calls);
   }

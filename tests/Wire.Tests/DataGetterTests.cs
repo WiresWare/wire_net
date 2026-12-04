@@ -9,7 +9,7 @@ public class DataGetterTests
   [Fact]
   public async Task Getter_ComputesValueAndAutoLocks()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     WireData<int> data = Wire.Data<int>("getter", getter: that => that.IsSet ? 0 : 42);
 
     Assert.True(data.IsGetter);
@@ -20,7 +20,7 @@ public class DataGetterTests
   [Fact]
   public async Task Getter_RejectsValueAndSubscriptions()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     WireData<int> data = Wire.Data<int>("getter-2", getter: that => 1);
 
     Assert.Contains("WR:3004", Assert.Throws<InvalidOperationException>(
@@ -28,6 +28,6 @@ public class DataGetterTests
     Assert.Contains("WR:3005", Assert.Throws<InvalidOperationException>(
       () => data.Subscribe(value => Task.CompletedTask)).Message);
     Assert.Contains("WR:3005", (await Assert.ThrowsAsync<InvalidOperationException>(
-      () => data.UnsubscribeAsync())).Message);
+      () => data.Unsubscribe())).Message);
   }
 }

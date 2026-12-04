@@ -15,8 +15,8 @@ internal interface IWireData
 {
   bool IsSet { get; }
   object? GetValue();
-  Task ResetAsync();
-  Task RemoveAsync(bool clean = false);
+  Task Reset();
+  Task Remove(bool clean = false);
 }
 
 /// <summary>
@@ -61,7 +61,7 @@ public sealed class WireData<T> : IWireData
       Guardian();
       _value = value;
       _isSet = value != null;
-      Task refresh = RefreshAsync(value);
+      Task refresh = Refresh(value);
       lock (_queueGate)
       {
         _refreshQueue.Add(refresh);
@@ -120,10 +120,10 @@ public sealed class WireData<T> : IWireData
   }
 
   /// <summary>Notify subscribers with the stored value.</summary>
-  public Task RefreshAsync() => RefreshInternalAsync(NoRefreshValue);
+  public Task Refresh() => RefreshInternal(NoRefreshValue);
 
   /// <summary>Notify subscribers with an explicit value, including null.</summary>
-  public Task RefreshAsync(object? value) => RefreshInternalAsync(value);
+  public Task Refresh(object? value) => RefreshInternal(value);
 
   public WireData<T> Subscribe(WireDataListener<T?> listener)
   {
@@ -139,7 +139,7 @@ public sealed class WireData<T> : IWireData
     return this;
   }
 
-  public async Task<WireData<T>> UnsubscribeAsync(WireDataListener<T?>? listener = null, bool immediate = false)
+  public async Task<WireData<T>> Unsubscribe(WireDataListener<T?>? listener = null, bool immediate = false)
   {
     if (IsGetter) throw new InvalidOperationException(WireConstants.ErrorSubscribeToGetter);
     if (listener != null)
@@ -187,22 +187,22 @@ public sealed class WireData<T> : IWireData
   }
 
   /// <summary>Clear the value, notify middleware, and refresh subscribers.</summary>
-  public async Task ResetAsync()
+  public async Task Reset()
   {
     Guardian();
     object? previousValue = _value;
     _value = default;
     _isSet = false;
     if (_onReset != null) await _onReset(Key, previousValue).ConfigureAwait(false);
-    await RefreshAsync().ConfigureAwait(false);
+    await Refresh().ConfigureAwait(false);
   }
 
   /// <summary>Drop the lock, callbacks, and listeners and remove the instance from its container.</summary>
-  public async Task RemoveAsync(bool clean = false)
+  public async Task Remove(bool clean = false)
   {
     if (!clean) Guardian();
     _lockToken = null;
-    await ResetAsync().ConfigureAwait(false);
+    await Reset().ConfigureAwait(false);
     lock (_queueGate)
     {
       _refreshQueue.Clear();
@@ -218,7 +218,7 @@ public sealed class WireData<T> : IWireData
     onRemove?.Invoke(Key);
   }
 
-  private async Task RefreshInternalAsync(object? optionalValue)
+  private async Task RefreshInternal(object? optionalValue)
   {
     int count;
     lock (_listenersGate)
@@ -236,19 +236,19 @@ public sealed class WireData<T> : IWireData
 
     if (ListenersExecutionMode == WireDataListenersExecutionMode.Parallel)
     {
-      Task[] tasks = listeners.Select(listener => NotifyAsync(listener, valueForListener)).ToArray();
+      Task[] tasks = listeners.Select(listener => Notify(listener, valueForListener)).ToArray();
       await Task.WhenAll(tasks).ConfigureAwait(false);
     }
     else
     {
       foreach (WireDataListener<T?> listener in listeners)
       {
-        await NotifyAsync(listener, valueForListener).ConfigureAwait(false);
+        await Notify(listener, valueForListener).ConfigureAwait(false);
       }
     }
   }
 
-  private async Task NotifyAsync(WireDataListener<T?> listener, object? value)
+  private async Task Notify(WireDataListener<T?> listener, object? value)
   {
     if (!HasListener(listener)) return;
     T? typed = value is T concrete ? concrete : default;

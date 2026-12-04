@@ -9,7 +9,7 @@ public class DataAccessTests
   [Fact]
   public async Task Data_AlwaysReturnsSameInstanceAndNullIsNoOp()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     WireData<object?> data = Wire.Data<object?>("key-1");
 
     Wire.Data<object?>("key-1", null);
@@ -21,7 +21,7 @@ public class DataAccessTests
   [Fact]
   public async Task ValueProducer_ReceivesPreviousValue()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     Wire.Data<int>("counter", 1);
 
     Wire.Data<int>("counter", (WireValueFunction<int>)(previous => previous + 1));
@@ -32,7 +32,7 @@ public class DataAccessTests
   [Fact]
   public async Task PutAndFind_UseRuntimeAndStaticTypeNames()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var entity = new SampleEntity { Id = 7, Name = "A" };
 
     Wire.Put(entity);
@@ -43,7 +43,7 @@ public class DataAccessTests
   [Fact]
   public async Task FindMissing_ThrowsWR4002()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
 
     InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => Wire.Find<MissingEntity>());
 
@@ -53,7 +53,7 @@ public class DataAccessTests
   [Fact]
   public async Task PutAlreadyLocked_ThrowsWR4001()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var entity = new SampleEntity { Id = 1 };
     Wire.Put(entity);
 

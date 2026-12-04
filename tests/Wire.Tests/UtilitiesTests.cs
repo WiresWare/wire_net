@@ -10,32 +10,32 @@ public class UtilitiesTests
   [Fact]
   public async Task DataAccess_HasGetManyUpdateResetRemove()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var access = new WireDataAccess();
 
     Assert.True(access.HasNot("a"));
     access.Update("a", 10);
     Assert.True(access.Has("a"));
-    Assert.Equal(10, await access.GetAsync<int>("a"));
+    Assert.Equal(10, await access.Get<int>("a"));
 
-    IReadOnlyDictionary<string, object?> many = await access.GetManyAsync(new[] { "a" });
+    IReadOnlyDictionary<string, object?> many = await access.GetMany(new[] { "a" });
     Assert.Equal(10, many["a"]);
 
     access.Reset("a");
     Assert.True(access.HasNot("a"));
     access.Update("a", 20);
-    await access.RemoveAsync("a");
+    await access.Remove("a");
     Assert.True(access.HasNot("a"));
   }
 
   [Fact]
   public async Task DataAccess_MissingKeyThrowsTypedError()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var access = new WireDataAccess();
 
     InvalidOperationException error = await Assert.ThrowsAsync<InvalidOperationException>(
-      () => access.GetAsync<int>("absent"));
+      () => access.Get<int>("absent"));
 
     Assert.Equal("Error: missing data on key - absent", error.Message);
   }
@@ -46,15 +46,15 @@ public class UtilitiesTests
     var service = new InMemoryDatabaseService();
     var mixin = new WireDatabaseMixin(service, new JsonSerializerAdapter());
 
-    await mixin.PersistAsync("primitive", 42);
+    await mixin.Persist("primitive", 42);
     Assert.Equal("42", await service.Retrieve("primitive"));
 
     var entity = new SampleEntity { Id = 5, Name = "E" };
-    await mixin.PersistAsync("object", entity);
+    await mixin.Persist("object", entity);
     string json = (string)(await service.Retrieve("object"))!;
     Assert.Contains("\"Id\":5", json);
 
-    SampleEntity? restored = await mixin.RetrieveAsync<SampleEntity>("object");
+    SampleEntity? restored = await mixin.Retrieve<SampleEntity>("object");
     Assert.Equal(5, restored!.Id);
     Assert.Equal("E", restored.Name);
   }
@@ -65,24 +65,24 @@ public class UtilitiesTests
     var service = new InMemoryDatabaseService();
     var mixin = new WireDatabaseMixin(service, new JsonSerializerAdapter());
 
-    await mixin.PersistAsync("x", "value");
-    Assert.True(await mixin.ExistAsync("x"));
-    await mixin.PersistAsync("x", null);
-    Assert.False(await mixin.ExistAsync("x"));
-    await mixin.DeleteAsync("never-existed");
+    await mixin.Persist("x", "value");
+    Assert.True(await mixin.Exist("x"));
+    await mixin.Persist("x", null);
+    Assert.False(await mixin.Exist("x"));
+    await mixin.Delete("never-existed");
     Assert.Equal(0, service.Count);
   }
 
   [Fact]
   public async Task RequiredDataCommand_WhenReadyResolvesOrFaults()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     Wire.Data<int>("required", 1);
 
     var ready = new TestCommand(new[] { "required" });
     IReadOnlyDictionary<string, object?> values = await ready.WhenReady;
     Assert.Equal(1, values["required"]);
-    Assert.Equal("done", await ready.ExecuteAsync());
+    Assert.Equal("done", await ready.Execute());
 
     var missing = new TestCommand(new[] { "absent" });
     await Assert.ThrowsAsync<InvalidOperationException>(() => missing.WhenReady);
@@ -97,6 +97,6 @@ public class UtilitiesTests
     {
     }
 
-    public override Task<string?> ExecuteAsync() => Task.FromResult<string?>("done");
+    public override Task<string?> Execute() => Task.FromResult<string?>("done");
   }
 }

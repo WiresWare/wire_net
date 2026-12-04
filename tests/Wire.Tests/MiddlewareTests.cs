@@ -8,16 +8,16 @@ public class MiddlewareTests
   [Fact]
   public async Task HooksAreCalled_InRegistrationOrderWithScope()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var first = new RecordingMiddleware();
     var second = new RecordingMiddleware();
     Wire.Middleware(first);
     Wire.Middleware(second);
     var scope = new object();
 
-    await Wire.AddAsync(scope, "MW", (payload, id) => Task.FromResult<object?>("ok"));
-    await Wire.SendAsync("MW", "payload", scope);
-    await Wire.RemoveAsync("MW", scope);
+    await Wire.Add(scope, "MW", (payload, id) => Task.FromResult<object?>("ok"));
+    await Wire.Send("MW", "payload", scope);
+    await Wire.Remove("MW", scope);
 
     Assert.Equal(new[] { "add", "send", "remove" }, first.Calls);
     Assert.Equal(new[] { "add", "send", "remove" }, second.Calls);
@@ -29,13 +29,13 @@ public class MiddlewareTests
   [Fact]
   public async Task DataAndResetHooks_ReceiveKeysAndPreviousValues()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var middleware = new RecordingMiddleware();
     Wire.Middleware(middleware);
 
     Wire.Data<string>("hooked", "old");
     WireData<string> data = Wire.Data<string>("hooked");
-    await data.ResetAsync();
+    await data.Reset();
 
     Assert.Contains("data", middleware.Calls);
     Assert.Equal("hooked", middleware.Data[0].Key);
@@ -48,13 +48,13 @@ public class MiddlewareTests
   [Fact]
   public async Task RemoveHook_OnlyRunsWhenAWireWasRemoved()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     var middleware = new RecordingMiddleware();
     Wire.Middleware(middleware);
-    await Wire.AddAsync(new object(), "HOOK-RM", (payload, id) => Task.FromResult<object?>(null));
+    await Wire.Add(new object(), "HOOK-RM", (payload, id) => Task.FromResult<object?>(null));
 
-    Assert.True(await Wire.RemoveAsync("HOOK-RM"));
-    Assert.False(await Wire.RemoveAsync("HOOK-RM"));
+    Assert.True(await Wire.Remove("HOOK-RM"));
+    Assert.False(await Wire.Remove("HOOK-RM"));
     Assert.Single(middleware.Removes);
   }
 }

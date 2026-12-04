@@ -10,11 +10,11 @@ public interface IWireDataAccess
 {
   bool Has(string key);
   bool HasNot(string key);
-  Task<T?> GetAsync<T>(string key);
-  Task<IReadOnlyDictionary<string, object?>> GetManyAsync(IEnumerable<string> keys);
+  Task<T?> Get<T>(string key);
+  Task<IReadOnlyDictionary<string, object?>> GetMany(IEnumerable<string> keys);
   void Update<T>(string key, T? data = default, bool refresh = true);
   void Reset(string key);
-  Task RemoveAsync(string key);
+  Task Remove(string key);
 }
 
 /// <summary>Default <see cref="IWireDataAccess"/> implementation backed by <see cref="Wire.Data{T}"/>.</summary>
@@ -24,7 +24,7 @@ public sealed class WireDataAccess : IWireDataAccess
 
   public bool HasNot(string key) => !Has(key);
 
-  public Task<T?> GetAsync<T>(string key)
+  public Task<T?> Get<T>(string key)
   {
     if (!Has(key))
     {
@@ -34,10 +34,10 @@ public sealed class WireDataAccess : IWireDataAccess
     return Task.FromResult(value is T typed ? typed : default);
   }
 
-  public async Task<IReadOnlyDictionary<string, object?>> GetManyAsync(IEnumerable<string> keys)
+  public async Task<IReadOnlyDictionary<string, object?>> GetMany(IEnumerable<string> keys)
   {
     string[] array = keys.ToArray();
-    Task<object?>[] tasks = array.Select(GetValueAsync).ToArray();
+    Task<object?>[] tasks = array.Select(GetValue).ToArray();
     object?[] values = await Task.WhenAll(tasks).ConfigureAwait(false);
     var result = new Dictionary<string, object?>();
     for (int i = 0; i < array.Length; i++) result[array[i]] = values[i];
@@ -47,20 +47,20 @@ public sealed class WireDataAccess : IWireDataAccess
   public void Update<T>(string key, T? data = default, bool refresh = true)
   {
     if (data != null) Wire.Data<T>(key, data);
-    else if (refresh) FireAndForget(Wire.Data<T>(key).RefreshAsync(null));
+    else if (refresh) FireAndForget(Wire.Data<T>(key).Refresh(null));
   }
 
   public void Reset(string key)
   {
-    if (Has(key)) FireAndForget(Wire.DataResetAsync(key));
+    if (Has(key)) FireAndForget(Wire.DataReset(key));
   }
 
-  public async Task RemoveAsync(string key)
+  public async Task Remove(string key)
   {
-    if (Has(key)) await Wire.DataRemoveAsync(key).ConfigureAwait(false);
+    if (Has(key)) await Wire.DataRemove(key).ConfigureAwait(false);
   }
 
-  private static Task<object?> GetValueAsync(string key)
+  private static Task<object?> GetValue(string key)
   {
     if (!Wire.HasData(key))
     {
@@ -112,11 +112,11 @@ public class WireDatabaseMixin
 
   public IWireDatabaseService DatabaseService => _databaseService;
 
-  public Task<bool> ExistAsync(string key) => _databaseService.Exist(key);
+  public Task<bool> Exist(string key) => _databaseService.Exist(key);
 
-  public Task<object?> RetrieveAsync(string key) => _databaseService.Retrieve(key);
+  public Task<object?> Retrieve(string key) => _databaseService.Retrieve(key);
 
-  public async Task<T?> RetrieveAsync<T>(string key)
+  public async Task<T?> Retrieve<T>(string key)
   {
     object? raw = await _databaseService.Retrieve(key).ConfigureAwait(false);
     if (raw == null) return default;
@@ -124,13 +124,13 @@ public class WireDatabaseMixin
     return _serializer.Deserialize<T>(raw.ToString()!);
   }
 
-  public async Task PersistAsync(string key, object? value)
+  public async Task Persist(string key, object? value)
   {
     try
     {
       if (value == null)
       {
-        await DeleteAsync(key).ConfigureAwait(false);
+        await Delete(key).ConfigureAwait(false);
         return;
       }
       string payload = IsPrimitive(value) ? value.ToString()! : _serializer.Serialize(value);
@@ -142,9 +142,9 @@ public class WireDatabaseMixin
     }
   }
 
-  public async Task DeleteAsync(string key)
+  public async Task Delete(string key)
   {
-    if (await ExistAsync(key).ConfigureAwait(false)) await _databaseService.Delete(key).ConfigureAwait(false);
+    if (await Exist(key).ConfigureAwait(false)) await _databaseService.Delete(key).ConfigureAwait(false);
   }
 
   public static bool IsPrimitive(object? value)
@@ -170,7 +170,7 @@ public class WireDatabaseMixin
 /// <summary>Command pattern entry point.</summary>
 public interface IWireCommand<T>
 {
-  Task<T?> ExecuteAsync();
+  Task<T?> Execute();
 }
 
 /// <summary>Command base class with data-access helpers.</summary>
@@ -180,7 +180,7 @@ public abstract class WireCommandWithData<T> : IWireCommand<T>
 
   protected WireDataAccess Data => _data;
 
-  public abstract Task<T?> ExecuteAsync();
+  public abstract Task<T?> Execute();
 }
 
 /// <summary>Command that exposes readiness for a set of required data keys.</summary>
@@ -191,7 +191,7 @@ public abstract class WireCommandWithRequiredData<T> : WireCommandWithData<T>
     string[] keys = requiredDataKeys?.ToArray() ?? Array.Empty<string>();
     WhenReady = keys.Length == 0
       ? Task.FromResult<IReadOnlyDictionary<string, object?>>(new Dictionary<string, object?>())
-      : Data.GetManyAsync(keys);
+      : Data.GetMany(keys);
   }
 
   public Task<IReadOnlyDictionary<string, object?>> WhenReady { get; }

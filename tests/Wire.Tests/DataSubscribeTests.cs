@@ -10,7 +10,7 @@ public class DataSubscribeTests
   [Fact]
   public async Task SubscribeAndUnsubscribe_TrackListeners()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     WireData<string> data = Wire.Data<string>("subscribe");
     WireDataListener<string?> listener = value => Task.CompletedTask;
 
@@ -18,7 +18,7 @@ public class DataSubscribeTests
 
     Assert.Equal(1, data.NumberOfListeners);
     Assert.True(data.HasListener(listener));
-    await data.UnsubscribeAsync(listener);
+    await data.Unsubscribe(listener);
     Assert.Equal(0, data.NumberOfListeners);
     Assert.False(data.HasListener(listener));
   }
@@ -26,27 +26,27 @@ public class DataSubscribeTests
   [Fact]
   public async Task UnsubscribeWithoutListener_ClearsAll()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     WireData<int> data = Wire.Data<int>("subscribe-all");
     data.Subscribe(value => Task.CompletedTask);
     data.Subscribe(value => Task.CompletedTask);
 
     Assert.Equal(2, data.NumberOfListeners);
-    await data.UnsubscribeAsync();
+    await data.Unsubscribe();
     Assert.Equal(0, data.NumberOfListeners);
   }
 
   [Fact]
   public async Task UnsubscribingDuringRefresh_PreventsPendingInvocation()
   {
-    await TestEnvironment.ResetAsync();
+    await TestEnvironment.Reset();
     WireData<string> data = Wire.Data<string>("unsubscribe-race");
     var seen = new List<string>();
     WireDataListener<string?>? second = null;
     WireDataListener<string?> first = async value =>
     {
       seen.Add("first:" + value);
-      await data.UnsubscribeAsync(second, immediate: true);
+      await data.Unsubscribe(second, immediate: true);
     };
     second = value =>
     {
