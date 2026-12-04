@@ -1,4 +1,4 @@
-# Wire Net (experimental)
+# Wire Net
 
 Communication and data-container layers for decoupled UI and business logic. This is the C#
 implementation of Wire, ported from `wire_dart` 1.7.0 and aligned with the shared behavior
