@@ -25,6 +25,9 @@ public sealed partial class MainWindow : Window
   public MainWindow()
   {
     InitializeComponent();
+    // Disabled until StartAsync has registered the controller and the data subscription.
+    IncreaseButton.IsEnabled = false;
+    DecreaseButton.IsEnabled = false;
     IncreaseButton.Click += OnIncrease;
     DecreaseButton.Click += OnDecrease;
     Closing += (_, _) => Stop();
@@ -41,6 +44,8 @@ public sealed partial class MainWindow : Window
     };
     Wire.Data<int>(CounterDataKeys.Count).Subscribe(_listener);
     CountText.Text = $"Count = {Wire.Data<int>(CounterDataKeys.Count).Value}";
+    IncreaseButton.IsEnabled = true;
+    DecreaseButton.IsEnabled = true;
   }
 
   private async void OnIncrease(object? sender, RoutedEventArgs e) => await SendAsync(CounterSignalsKeys.Increase);

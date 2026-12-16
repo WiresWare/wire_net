@@ -35,6 +35,21 @@ public sealed class CounterViewTests
   }
 
   [AvaloniaFact]
+  public void AppStartupRegistersSignalsAndCreatesTheWindow()
+  {
+    Wire.Purge(true).GetAwaiter().GetResult();
+    var lifetime = new Avalonia.Controls.ApplicationLifetimes.ClassicDesktopStyleApplicationLifetime();
+
+    Program.BuildAvaloniaApp().SetupWithLifetime(lifetime);
+
+    Assert.NotNull(lifetime.MainWindow);
+    Assert.True(Wire.Has(Constants.CounterSignalsKeys.Increase));
+    Assert.True(Wire.Has(Constants.CounterSignalsKeys.Decrease));
+    Assert.True(((MainWindow)lifetime.MainWindow).IncreaseControl.IsEnabled);
+    Assert.True(((MainWindow)lifetime.MainWindow).DecreaseControl.IsEnabled);
+  }
+
+  [AvaloniaFact]
   public async Task ControllerErrorIsShownInTheView()
   {
     var window = new MainWindow();
