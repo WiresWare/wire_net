@@ -224,7 +224,8 @@ dotnet nuget push src/Wire/bin/Release/wire_net.1.0.0.nupkg --source https://api
 
 [`examples/counter`](examples/counter/README.md) shows one shared controller/model/middleware
 codebase driving three different views — console, Avalonia desktop, and a browser — with the
-views talking to Wire directly via signals and data subscriptions.
+views talking to Wire directly via signals and data subscriptions. The shared controller also
+fails roughly one in five `Increase` signals, and each view renders that error in its own way.
 
 ## Related implementations
 
