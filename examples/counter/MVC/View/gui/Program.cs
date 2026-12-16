@@ -1,7 +1,7 @@
 using System;
 using Avalonia;
 
-namespace WireNet.Examples.Counter.View.Gui;
+namespace WireNet.Examples.Counter.MVC.View.Gui;
 
 public static class Program
 {

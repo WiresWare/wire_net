@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
-using WireNet.Examples.Counter.Mvc.Controller;
-using WireNet.Examples.Counter.Mvc.Model;
+using WireNet.Examples.Counter.MVC.Controller;
+using WireNet.Examples.Counter.MVC.Model;
 
 namespace WireNet.Examples.Counter;
 

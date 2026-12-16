@@ -1,20 +1,20 @@
 # Wire counter example
 
-One codebase, three views. The controller, model, and storage middleware live at the root of
-this folder; each view under `view/` renders the same counter in a different way.
+One codebase, three views. Everything lives under `MVC/`: the controller and model own the
+decisions, and each view under `MVC/View/` renders the same counter in a different way.
 
 ```text
 .
 ├── Counter.Core.csproj          # shared business logic (no UI dependencies)
 ├── CounterApplication.cs        # bootstrap used by every view
 ├── Constants/                   # signal and data keys
-├── Mvc/
-│   ├── Controller/              # decides what signals mean
-│   └── Model/                   # seeds data and registers middleware
-└── view/
-    ├── console/                 # .NET console app
-    ├── gui/                     # Avalonia desktop app (+ headless tests)
-    └── web/                     # ASP.NET app served to a browser
+└── MVC/
+    ├── Controller/              # decides what signals mean
+    ├── Model/                   # seeds data and registers middleware
+    └── View/
+        ├── console/             # .NET console app
+        ├── gui/                 # Avalonia desktop app (+ headless tests)
+        └── web/                 # ASP.NET app served to a browser
 ```
 
 ## Decoupling
@@ -51,20 +51,20 @@ dotnet test  Counter.slnx -c Release
 ### Console (Windows and Unix)
 
 ```sh
-dotnet run --project view/console/Counter.Console.csproj
+dotnet run --project MVC/View/console/Counter.Console.csproj
 ```
 
 Up/Down arrows or `+`/`-` change the value; `Q` or `Esc` quits. `--demo` runs a scripted
 sequence and exits, and `--reset` clears the persisted value first:
 
 ```sh
-dotnet run --project view/console/Counter.Console.csproj -- --reset --demo
+dotnet run --project MVC/View/console/Counter.Console.csproj -- --reset --demo
 ```
 
 ### Desktop GUI (Windows and Unix)
 
 ```sh
-dotnet run --project view/gui/Counter.Gui.csproj
+dotnet run --project MVC/View/gui/Counter.Gui.csproj
 ```
 
 The window has Increase/Decrease buttons, the current count, and an error label. The view
@@ -74,7 +74,7 @@ Headless tests drive the real window without a display and are part of `dotnet t
 ### Web (Windows and Unix)
 
 ```sh
-dotnet run --project view/web/Counter.Web.csproj
+dotnet run --project MVC/View/web/Counter.Web.csproj
 ```
 
 Open `http://localhost:5000`. The page posts to `/api/increase` and `/api/decrease`, reads

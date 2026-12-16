@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 
-namespace WireNet.Examples.Counter.View.Gui;
+namespace WireNet.Examples.Counter.MVC.View.Gui;
 
 public sealed class App : Application
 {

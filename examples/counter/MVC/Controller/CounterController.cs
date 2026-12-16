@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using WireNet;
 using WireNet.Examples.Counter.Constants;
 
-namespace WireNet.Examples.Counter.Mvc.Controller;
+namespace WireNet.Examples.Counter.MVC.Controller;
 
 /// <summary>
 /// Owns all decisions about the counter. It listens on signals and writes data; it never

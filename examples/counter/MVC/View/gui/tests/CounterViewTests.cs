@@ -3,10 +3,10 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using WireNet;
-using WireNet.Examples.Counter.Mvc.Model.Middleware;
+using WireNet.Examples.Counter.MVC.Model.Middleware;
 using Xunit;
 
-namespace WireNet.Examples.Counter.View.Gui.Tests;
+namespace WireNet.Examples.Counter.MVC.View.Gui.Tests;
 
 /// <summary>
 /// Drives the real Avalonia view without a display. Wire state is process-global, so each

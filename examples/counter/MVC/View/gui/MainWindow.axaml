@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="WireNet.Examples.Counter.View.Gui.MainWindow"
+        x:Class="WireNet.Examples.Counter.MVC.View.Gui.MainWindow"
         Title="Wire Counter Example"
         Width="360" Height="230" CanResize="False">
   <StackPanel Margin="24" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">

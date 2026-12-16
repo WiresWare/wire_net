@@ -2,9 +2,9 @@ using System;
 using System.Threading.Tasks;
 using WireNet;
 using WireNet.Examples.Counter;
-using WireNet.Examples.Counter.Mvc.Model.Middleware;
+using WireNet.Examples.Counter.MVC.Model.Middleware;
 
-namespace WireNet.Examples.Counter.View.ConsoleApp;
+namespace WireNet.Examples.Counter.MVC.View.ConsoleApp;
 
 public static class Program
 {

@@ -9,9 +9,9 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- The views live under view/ and are compiled by their own projects. -->
+  <!-- The views live under MVC/View/ and are compiled by their own projects. -->
   <ItemGroup>
-    <Compile Remove="view/**/*.cs" />
+    <Compile Remove="MVC/View/**/*.cs" />
   </ItemGroup>
 
   <ItemGroup>

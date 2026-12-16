@@ -1,8 +1,8 @@
 using WireNet;
 using WireNet.Examples.Counter.Constants;
-using WireNet.Examples.Counter.Mvc.Model.Middleware;
+using WireNet.Examples.Counter.MVC.Model.Middleware;
 
-namespace WireNet.Examples.Counter.Mvc.Model;
+namespace WireNet.Examples.Counter.MVC.Model;
 
 /// <summary>Seeds the counter from storage, then starts observing changes.</summary>
 public sealed class CounterModel

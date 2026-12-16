@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using WireNet;
 using WireNet.Examples.Counter.Constants;
 
-namespace WireNet.Examples.Counter.View.ConsoleApp;
+namespace WireNet.Examples.Counter.MVC.View.ConsoleApp;
 
 /// <summary>
 /// A view that knows only Wire APIs: it sends signals and subscribes to data. All decisions

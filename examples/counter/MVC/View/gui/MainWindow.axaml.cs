@@ -6,7 +6,7 @@ using Avalonia.Threading;
 using WireNet;
 using WireNet.Examples.Counter.Constants;
 
-namespace WireNet.Examples.Counter.View.Gui;
+namespace WireNet.Examples.Counter.MVC.View.Gui;
 
 /// <summary>
 /// A view that knows only Wire APIs. It sends signals on button clicks and renders whatever

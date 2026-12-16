@@ -3,14 +3,14 @@
     <Project Path="../../src/Wire/Wire.csproj" />
     <Project Path="Counter.Core.csproj" />
   </Folder>
-  <Folder Name="/view/console/">
-    <Project Path="view/console/Counter.Console.csproj" />
+  <Folder Name="/MVC/View/console/">
+    <Project Path="MVC/View/console/Counter.Console.csproj" />
   </Folder>
-  <Folder Name="/view/gui/">
-    <Project Path="view/gui/Counter.Gui.csproj" />
-    <Project Path="view/gui/tests/Counter.Gui.Tests.csproj" />
+  <Folder Name="/MVC/View/gui/">
+    <Project Path="MVC/View/gui/Counter.Gui.csproj" />
+    <Project Path="MVC/View/gui/tests/Counter.Gui.Tests.csproj" />
   </Folder>
-  <Folder Name="/view/web/">
-    <Project Path="view/web/Counter.Web.csproj" />
+  <Folder Name="/MVC/View/web/">
+    <Project Path="MVC/View/web/Counter.Web.csproj" />
   </Folder>
 </Solution>

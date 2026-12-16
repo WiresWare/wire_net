@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using WireNet;
 using WireNet.Examples.Counter.Constants;
 
-namespace WireNet.Examples.Counter.Mvc.Model.Middleware;
+namespace WireNet.Examples.Counter.MVC.Model.Middleware;
 
 /// <summary>
 /// File-backed replacement for the Dart example's localStorage middleware. The path is based
