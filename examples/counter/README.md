@@ -6,11 +6,11 @@ decisions, and each view under `MVC/View/` renders the same counter in a differe
 ```text
 .
 ├── Counter.Core.csproj          # shared business logic (no UI dependencies)
-├── CounterApplication.cs        # bootstrap used by every view
+├── CounterApplication.cs        # bootstrap: storage middleware + model + controller
 ├── Constants/                   # signal and data keys
 └── MVC/
     ├── Controller/              # decides what signals mean
-    ├── Model/                   # seeds data and registers middleware
+    ├── Model/                   # seeds data from a supplied initial value
     └── View/
         ├── console/             # .NET console app
         ├── gui/                 # Avalonia desktop app (+ headless tests)
