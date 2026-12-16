@@ -51,8 +51,6 @@ public sealed partial class MainWindow : Window
   {
     WireSendResults results = await Wire.Send(signal);
     ErrorText.Text = results.HasError ? results.ErrorsString : string.Empty;
-    // Make the rendered count deterministic even if a refresh is still in flight.
-    await Wire.Data<int>(CounterDataKeys.Count).Refresh();
     Dispatcher.UIThread.RunJobs();
   }
 
