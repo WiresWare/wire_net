@@ -1,8 +1,9 @@
 # Wire counter example
 
-One codebase, three views. Everything lives under `MVC/`: the model owns the counter data and
-its changes, the controller binds signals to the model's handlers, and each view under
-`MVC/View/` renders the same counter in a different way.
+One codebase, three views. Everything lives under `MVC/`: the model provides simple
+`Increase()` / `Decrease()` operations on the counter value, the controller owns the signal
+processing decisions, and each view under `MVC/View/` renders the same counter in a different
+way.
 
 ```text
 .
@@ -10,8 +11,8 @@ its changes, the controller binds signals to the model's handlers, and each view
 ├── CounterApplication.cs        # bootstrap: storage middleware + model + controller
 ├── Constants/                   # signal and data keys
 └── MVC/
-    ├── Controller/              # binds signals to model handlers
-    ├── Model/                   # owns data changes and the random failure
+    ├── Controller/              # signal decisions (incl. randomness)
+    ├── Model/                   # simple Increase() / Decrease() operations
     └── View/
         ├── console/             # .NET console app
         ├── gui/                 # Avalonia desktop app (+ headless tests)
@@ -31,13 +32,14 @@ view ──Wire.Send(SIGNAL_INCREASE / SIGNAL_DECREASE)──▶ controller ─�
               storage middleware observes OnData → file
 ```
 
-The model owns every data change, including the random failure described below. The controller
-only maps signal names to the model's `OnIncrease` / `OnDecrease` handlers.
+The controller owns the signal-processing rules, including the random failure described below.
+The model has no say in whether an operation runs: it just applies `Increase()` or `Decrease()`
+when the controller asks it to.
 
 ## Random signal failures
 
-`CounterModel.OnIncrease` deliberately throws on roughly one in five `Increase` signals — the same
-20% failure rate as the Dart counter example. The throw happens **before** any data write, so
+`CounterController.OnIncrease` deliberately throws on roughly one in five `Increase` signals —
+the same 20% failure rate as the Dart counter example. The throw happens **before** any data write, so
 the count is unchanged. `Wire.Send` captures the exception in `WireSendResults.HasError` /
 `ErrorsString`, and each view renders it in its own way:
 

@@ -1,47 +1,30 @@
-using System;
-using System.Threading.Tasks;
 using WireNet;
 using WireNet.Examples.Counter.Constants;
 
 namespace WireNet.Examples.Counter.MVC.Model;
 
 /// <summary>
-/// Owns the counter data and the state changes caused by signals. The controller only binds
-/// signals to these handlers; no UI concerns are involved.
+/// Owns the counter value and exposes simple operations on it. It makes no decisions about
+/// when or whether an operation should run — that belongs to the controller.
 /// </summary>
 public sealed class CounterModel
 {
-  private readonly Func<double> _nextRandom;
-
-  /// <param name="nextRandom">
-  /// Seam for deterministic tests. The demo uses the shared random source, so roughly one
-  /// in five increases fails, exactly like the Dart counter example.
-  /// </param>
-  public CounterModel(int initialValue, Func<double>? nextRandom = null)
+  public CounterModel(int initialValue)
   {
-    _nextRandom = nextRandom ?? (() => Random.Shared.NextDouble());
     Wire.Data<int>(CounterDataKeys.Count, initialValue);
   }
 
-  public Task<object?> OnIncrease(object? payload, int wireId)
+  public void Increase()
   {
-    if (_nextRandom() > 0.8)
-    {
-      // Wire captures listener exceptions into WireSendResults, so views can show them.
-      throw new InvalidOperationException("Increase failed");
-    }
-
     Wire.Data<int>(
       CounterDataKeys.Count,
       (WireValueFunction<int>)(previous => previous + 1));
-    return Task.FromResult<object?>(null);
   }
 
-  public Task<object?> OnDecrease(object? payload, int wireId)
+  public void Decrease()
   {
     Wire.Data<int>(
       CounterDataKeys.Count,
       (WireValueFunction<int>)(previous => previous > 0 ? previous - 1 : 0));
-    return Task.FromResult<object?>(null);
   }
 }
