@@ -79,7 +79,9 @@ dotnet run --project MVC/View/web/Counter.Web.csproj
 
 Open `http://localhost:5000`. The page posts to `/api/increase` and `/api/decrease`, reads
 `/api/count`, and receives pushed values from `/api/events` (server-sent events backed by one
-`WireData` subscription). Styles are inline so this example adds no CSS files to the repo.
+`WireData` subscription). Both buttons are disabled while a request is in flight and re-enabled
+in `finally`, matching the Dart button's `whenComplete` behavior. Styles are inline so this
+example adds no CSS files to the repo.
 
 ## Notes
 

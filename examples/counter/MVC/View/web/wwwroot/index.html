@@ -11,6 +11,8 @@
       #count { font-size: 3rem; text-align: center; margin: 1.5rem 0; }
       .buttons { display: flex; gap: 0.5rem; justify-content: center; }
       button { min-width: 7rem; padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; }
+      button:disabled { opacity: 0.6; cursor: default; }
+      #status { color: #666; min-height: 1.25rem; }
       #error { color: #b00020; min-height: 3rem; overflow-wrap: anywhere; }
     </style>
   </head>
@@ -22,6 +24,7 @@
         <button id="decrease" type="button">Decrease</button>
         <button id="increase" type="button">Increase</button>
       </div>
+      <p id="status" aria-live="polite"></p>
       <p id="error" role="alert"></p>
     </main>
     <script src="/counter.js"></script>
