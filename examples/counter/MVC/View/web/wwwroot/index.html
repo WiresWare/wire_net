@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wire Counter Example</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 3rem; color: #1b1b1f; }
+      main { max-width: 22rem; }
+      h1 { font-size: 1.25rem; font-weight: 600; }
+      #count { font-size: 3rem; text-align: center; margin: 1.5rem 0; }
+      .buttons { display: flex; gap: 0.5rem; justify-content: center; }
+      button { min-width: 7rem; padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; }
+      button:disabled { opacity: 0.6; cursor: default; }
+      #status { color: #666; min-height: 1.25rem; }
+      #error {
+        color: #b00020; background: #fff0f0; border-left: 4px solid #b00020;
+        border-radius: 4px; padding: 0.5rem 0.75rem; overflow-wrap: anywhere;
+      }
+      #error:empty { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Wire Counter Example</h1>
+      <div id="count">0</div>
+      <div class="buttons">
+        <button id="decrease" type="button">Decrease</button>
+        <button id="increase" type="button">Increase</button>
+      </div>
+      <p id="status" aria-live="polite"></p>
+      <p id="error" role="alert"></p>
+    </main>
+    <script src="/counter.js"></script>
+  </body>
+</html>
