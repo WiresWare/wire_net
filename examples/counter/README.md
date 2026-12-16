@@ -24,17 +24,28 @@ way.
 The views import only `Wire` APIs and the shared key constants. They never import the
 controller or the model:
 
-```text
-view ──Wire.Send(SIGNAL_INCREASE / SIGNAL_DECREASE)──▶ controller ──▶ model
- ▲                                                                  │
- └──────────────── Wire.Data<int>(COUNT).Subscribe ◀─────────────────┘
-                              │
-              storage middleware observes OnData → file
+```mermaid
+flowchart LR
+  View["View<br/>console · GUI · web"]
+  Bus["Wire signal bus"]
+  Controller["CounterController<br/>decisions + random failure"]
+  Model["CounterModel<br/>Increase() / Decrease()"]
+  Data[("WireData&lt;int&gt;<br/>DATA_KEY__COUNT")]
+  Storage["CounterStorageMiddleware<br/>OnData → file"]
+
+  View -- "Wire.Send(SIGNAL_*)" --> Bus
+  Bus -- "delivers to listener" --> Controller
+  Controller -- "calls" --> Model
+  Model -- "Wire.Data(key, change)" --> Data
+  Data -- "Subscribe → render count" --> View
+  Data -- "OnData" --> Storage
+  Controller -. "failure → WireSendResults.HasError" .-> View
 ```
 
 The controller owns the signal-processing rules, including the random failure described below.
 The model has no say in whether an operation runs: it just applies `Increase()` or `Decrease()`
-when the controller asks it to.
+when the controller asks it to. The storage middleware is injected by `CounterApplication`, so
+a different host can replace file persistence with another observer of `OnData`.
 
 ## Random signal failures
 
