@@ -14,11 +14,11 @@ public sealed class CounterModel
     Wire.Data<int>(CounterDataKeys.Count, initialValue);
   }
 
-  public void Increase() => Change(previous => previous + 1);
+  public void Increase() => ChangeCount(previous => previous + 1);
 
-  public void Decrease() => Change(previous => previous > 0 ? previous - 1 : 0);
+  public void Decrease() => ChangeCount(previous => previous > 0 ? previous - 1 : 0);
 
   /// <summary>The single authoritative way this model mutates the count.</summary>
-  private static void Change(WireValueFunction<int> change) =>
+  private static void ChangeCount(WireValueFunction<int> change) =>
     Wire.Data<int>(CounterDataKeys.Count, change);
 }
