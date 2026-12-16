@@ -1,7 +1,8 @@
 # Wire counter example
 
-One codebase, three views. Everything lives under `MVC/`: the controller and model own the
-decisions, and each view under `MVC/View/` renders the same counter in a different way.
+One codebase, three views. Everything lives under `MVC/`: the model owns the counter data and
+its changes, the controller binds signals to the model's handlers, and each view under
+`MVC/View/` renders the same counter in a different way.
 
 ```text
 .
@@ -9,8 +10,8 @@ decisions, and each view under `MVC/View/` renders the same counter in a differe
 ├── CounterApplication.cs        # bootstrap: storage middleware + model + controller
 ├── Constants/                   # signal and data keys
 └── MVC/
-    ├── Controller/              # decides what signals mean
-    ├── Model/                   # seeds data from a supplied initial value
+    ├── Controller/              # binds signals to model handlers
+    ├── Model/                   # owns data changes and the random failure
     └── View/
         ├── console/             # .NET console app
         ├── gui/                 # Avalonia desktop app (+ headless tests)
@@ -23,26 +24,27 @@ The views import only `Wire` APIs and the shared key constants. They never impor
 controller or the model:
 
 ```text
-view ──Wire.Send(SIGNAL_INCREASE / SIGNAL_DECREASE)──▶ controller
- ▲                                                      │
- └───────────── Wire.Data<int>(COUNT).Subscribe ◀────────┘
+view ──Wire.Send(SIGNAL_INCREASE / SIGNAL_DECREASE)──▶ controller ──▶ model
+ ▲                                                                  │
+ └──────────────── Wire.Data<int>(COUNT).Subscribe ◀─────────────────┘
                               │
               storage middleware observes OnData → file
 ```
 
-The controller owns every decision, including the random failure described below.
+The model owns every data change, including the random failure described below. The controller
+only maps signal names to the model's `OnIncrease` / `OnDecrease` handlers.
 
 ## Random signal failures
 
-`CounterController` deliberately throws on roughly one in five `Increase` signals — the same
+`CounterModel.OnIncrease` deliberately throws on roughly one in five `Increase` signals — the same
 20% failure rate as the Dart counter example. The throw happens **before** any data write, so
 the count is unchanged. `Wire.Send` captures the exception in `WireSendResults.HasError` /
 `ErrorsString`, and each view renders it in its own way:
 
 | View | What you see |
 |---|---|
-| Console | A red `! WR:3006 ... Increase failed` line. `--demo` keeps increasing until one fails so the error path is visible. |
-| Desktop GUI | A red error label under the buttons; it clears on the next successful signal. |
+| Console | A red `✗ Increase failed — the count was not changed. Try again.` line. `--demo` keeps increasing until one fails so the error path is visible. |
+| Desktop GUI | A red error callout under the buttons; it clears on the next successful signal. |
 | Web | A red callout under the buttons, returned by `POST /api/increase` and cleared on the next success. |
 
 All three views display `CounterErrorFormatter.Format(...)` rather than Wire's raw diagnostic

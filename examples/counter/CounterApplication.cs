@@ -18,11 +18,12 @@ public static class CounterApplication
     var storage = new CounterStorageMiddleware();
     int initialValue = storage.GetInitialValue();
 
+    var model = new CounterModel(initialValue, nextRandom);
+
     // Register middleware after seeding so the initial value is not written back.
-    _ = new CounterModel(initialValue);
     Wire.Middleware(storage);
 
-    await new CounterController(nextRandom).Register();
+    await new CounterController(model).Register();
     Console.WriteLine("> CounterApplication Ready");
   }
 }
