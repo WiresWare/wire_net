@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/shared/">
+    <Project Path="../../src/Wire/Wire.csproj" />
+    <Project Path="Counter.Core.csproj" />
+  </Folder>
+  <Folder Name="/view/console/">
+    <Project Path="view/console/Counter.Console.csproj" />
+  </Folder>
+  <Folder Name="/view/gui/">
+    <Project Path="view/gui/Counter.Gui.csproj" />
+    <Project Path="view/gui/tests/Counter.Gui.Tests.csproj" />
+  </Folder>
+  <Folder Name="/view/web/">
+    <Project Path="view/web/Counter.Web.csproj" />
+  </Folder>
+</Solution>

@@ -220,6 +220,12 @@ Publishing to NuGet is intentionally manual:
 dotnet nuget push src/Wire/bin/Release/wire_net.1.0.0.nupkg --source https://api.nuget.org/v3/index.json
 ```
 
+## Examples
+
+[`examples/counter`](examples/counter/README.md) shows one shared controller/model/middleware
+codebase driving three different views — console, Avalonia desktop, and a browser — with the
+views talking to Wire directly via signals and data subscriptions.
+
 ## Related implementations
 
 - [wire_dart](https://github.com/WiresWare/wire_dart) — canonical reference
