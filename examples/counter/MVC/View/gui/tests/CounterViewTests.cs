@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -58,6 +59,19 @@ public sealed class CounterViewTests
     await ClickAsync(window.IncreaseControl);
     Assert.Contains("Increase failed", window.ErrorDisplay.Text);
     Assert.Equal("Count = 0", window.CountDisplay.Text);
+  }
+
+  [AvaloniaFact]
+  public void FormatterReplacesDiagnosticTextWithAFriendlyMessage()
+  {
+    var error = new WireSendError(
+      "WR:3006 - One of the listeners for the signal thrown an error",
+      new InvalidOperationException("System.InvalidOperationException: Increase failed\n   at CounterController.OnIncrease()"));
+    var results = new WireSendResults(new object[] { error });
+
+    Assert.Equal(
+      "Increase failed — the count was not changed. Try again.",
+      CounterErrorFormatter.Format(results));
   }
 
   private static Task ClickAsync(Button button)

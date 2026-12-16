@@ -19,18 +19,30 @@ function render(value) {
   countElement.textContent = String(value);
 }
 
+function showError(message) {
+  errorElement.textContent = message || '';
+}
+
+function formatError(error) {
+  if (error instanceof TypeError) {
+    return 'Could not reach the server. Check that it is running and try again.';
+  }
+  const detail = error && error.message ? error.message : String(error);
+  return 'The request failed: ' + detail;
+}
+
 async function send(signal) {
   if (busy) return;
   setBusy(true);
-  errorElement.textContent = '';
+  showError('');
   try {
     const response = await fetch('/api/' + signal, { method: 'POST' });
     if (!response.ok) throw new Error('Request failed: HTTP ' + response.status);
     const body = await response.json();
     render(body.count);
-    errorElement.textContent = body.error || '';
+    showError(body.error);
   } catch (error) {
-    errorElement.textContent = String(error);
+    showError(formatError(error));
   } finally {
     // Mirrors CounterButton's whenComplete in the Dart example.
     setBusy(false);
@@ -48,7 +60,7 @@ async function initialize() {
     const body = await response.json();
     render(body.count);
   } catch (error) {
-    errorElement.textContent = String(error);
+    showError(formatError(error));
   } finally {
     setBusy(false);
   }

@@ -55,7 +55,9 @@ public sealed partial class MainWindow : Window
   private async Task SendAsync(string signal)
   {
     WireSendResults results = await Wire.Send(signal);
-    ErrorText.Text = results.HasError ? results.ErrorsString : string.Empty;
+    string message = results.HasError ? CounterErrorFormatter.Format(results) : string.Empty;
+    ErrorText.Text = message;
+    ErrorBorder.IsVisible = message.Length > 0;
     Dispatcher.UIThread.RunJobs();
   }
 

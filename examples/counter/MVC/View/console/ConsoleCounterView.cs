@@ -71,17 +71,23 @@ public static class ConsoleCounterView
   private static async Task<WireSendResults> SendAsync(string signal)
   {
     WireSendResults results = await Wire.Send(signal);
-    if (results.HasError) ShowError(results.ErrorsString);
+    if (results.HasError) ShowError(results);
     return results;
   }
 
   private static void Render(int count) => Console.WriteLine($"Count = {count}");
 
-  private static void ShowError(string message)
+  private static void ShowError(WireSendResults results)
   {
+    string message = CounterErrorFormatter.Format(results);
+    if (message.Length == 0) return;
+
     ConsoleColor previous = Console.ForegroundColor;
     Console.ForegroundColor = ConsoleColor.Red;
-    Console.WriteLine($"! {message}");
+    foreach (string line in message.Split('\n'))
+    {
+      Console.WriteLine($"  ✗ {line.Trim()}");
+    }
     Console.ForegroundColor = previous;
   }
 

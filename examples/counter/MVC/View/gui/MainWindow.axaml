@@ -12,7 +12,10 @@
       <Button Name="DecreaseButton" Content="Decrease" Width="110" />
       <Button Name="IncreaseButton" Content="Increase" Width="110" />
     </StackPanel>
-    <TextBlock Name="ErrorText" Text="" Foreground="Red" TextWrapping="Wrap"
-               HorizontalAlignment="Center" />
+    <Border Name="ErrorBorder" IsVisible="False" Background="#FFF0F0"
+            BorderBrush="#B00020" BorderThickness="1" CornerRadius="4" Padding="8,6">
+      <TextBlock Name="ErrorText" Text="" Foreground="#B00020" FontWeight="SemiBold"
+                 TextWrapping="Wrap" HorizontalAlignment="Center" />
+    </Border>
   </StackPanel>
 </Window>

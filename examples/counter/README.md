@@ -43,7 +43,12 @@ the count is unchanged. `Wire.Send` captures the exception in `WireSendResults.H
 |---|---|
 | Console | A red `! WR:3006 ... Increase failed` line. `--demo` keeps increasing until one fails so the error path is visible. |
 | Desktop GUI | A red error label under the buttons; it clears on the next successful signal. |
-| Web | A red paragraph under the buttons, returned by `POST /api/increase` and cleared on the next success. |
+| Web | A red callout under the buttons, returned by `POST /api/increase` and cleared on the next success. |
+
+All three views display `CounterErrorFormatter.Format(...)` rather than Wire's raw diagnostic
+text, which includes the full exception stack. The console prefixes it with a red `✗`, the GUI
+shows it in a red callout, and the web view styles it as a bordered callout. Network failures in
+the browser are formatted separately in `counter.js`.
 
 Failures are random by default, including in the web view: the server runs the same controller,
 so its `POST /api/increase` also fails about one time in five and reports the error in the JSON

@@ -64,6 +64,6 @@ async Task<IResult> Send(string signal)
   return Results.Json(new
   {
     count = countData.Value,
-    error = results.HasError ? results.ErrorsString : string.Empty
+    error = CounterErrorFormatter.Format(results)
   });
 }
