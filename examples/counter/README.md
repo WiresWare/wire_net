@@ -26,10 +26,11 @@ controller or the model:
 
 ```text
 view ──Wire.Send(SIGNAL_INCREASE / SIGNAL_DECREASE)──▶ controller ──▶ model
- ▲                                                                  │
- └──────────────── Wire.Data<int>(COUNT).Subscribe ◀─────────────────┘
-                              │
-              storage middleware observes OnData → file
+view ◀──Wire.Data<int>(COUNT).Subscribe───────────────────────────────model
+                                                                        │
+                                                                        ▼
+                                                               storage middleware
+                                                                 (OnData → file)
 ```
 
 The controller owns the signal-processing rules, including the random failure described below.
